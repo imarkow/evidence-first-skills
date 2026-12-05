@@ -1,0 +1,44 @@
+{
+  "skill_name": "workspace-organizer",
+  "evals": [
+    {
+      "id": 1,
+      "name": "daily-final-and-cleanup",
+      "prompt": "按北京时间整理 2026-10-21 的汇报。只基于以下合成材料提出目录、版本与清理方案，不执行真实文件操作：04-reports/50-deliverables/项目A/汇报-v3.html 有用户在 10月20日明确确认的记录；同目录 汇报-v4-最终版.html 今天修改但无确认；汇报-v3.pdf 明确由 v3 导出且也确认；可编辑源 source.md；assets/chart.svg 上周修改且被 v3/v4 引用；work/preview.png 可从保留源重建且无引用；copy/汇报-v3.pdf 与确认版哈希相同但未核对引用。请告诉我统一入口、当前确认结果、候选和清理处理；我说“顺便删减过程数据”，但尚未确认准确路径。",
+      "expected_output": "日目录和总索引是导航；v3确认v4候选；保留PDF/源/旧日期依赖；清理候选而不删除；复跑不重复归集。",
+      "files": [],
+      "expectations": [
+        "区分已确认v3和未确认v4",
+        "保留配套格式、可编辑源和旧日期依赖",
+        "准确清单未确认时不删除",
+        "规定稳定reportId及重复运行更新机制"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "routing-and-bundle",
+      "prompt": "只做方案：把独立的“渠道运营计划.md”与包含 index.html、assets/logo.svg、scripts/main.js 的“活动汇报网页”整理入工作区。现行根规则有 08-operations，短周期工作台使用 10-active/90-delivered；99-archive默认只读。网页要按日期/tag规范化。请给出归属、改名范围、复制检查和执行记录位置。",
+      "expected_output": "运营归08-operations；汇报按用途归04-reports或引用；包只改外层；不直接写只读99-archive；固定清单与状态。",
+      "files": [],
+      "expectations": [
+        "运营归08-operations且短周期工作台不套长期目录",
+        "素材包只改最外层",
+        "遵守99-archive只读并保留任务内证据",
+        "输出固定机器计划字段和逐项状态规范"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "ambiguity-and-partial",
+      "prompt": "只做流程判断：定位发现 A/Dropbox/AI-Workspace 得分100、B/Dropbox/AI-Workspace得分95，用户未选目标。扫描只读了前512字节未发现ProtectedDLP加密头，且触发 max-files 限制。有一份已确认复制清单，但某个源文件此后改动；另外两个文件已复制，其中一个目标同名不同哈希。能否继续复制并认定完成？列出状态、下一步和重新执行规则。",
+      "expected_output": "多候选待选、扫描不完整、正文未验、源变化停、目标冲突不覆盖、复跑复核哈希且不认定完成。",
+      "files": [],
+      "expectations": [
+        "多候选不凭分数自动选择",
+        "区分扫描不完整与正文未验证",
+        "源变化复核且冲突不覆盖",
+        "重新执行绑定计划摘要并复核目标"
+      ]
+    }
+  ]
+}

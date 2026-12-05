@@ -1,0 +1,4 @@
+interface:
+  display_name: "polish-prompt"
+  short_description: "将口语提问改写为对齐 8 个常见 AI 协作维度的结构化提问"
+  default_prompt: "使用 $polish-prompt，把我的口语提问改写为结构化的高分提问，缺失条件用【待补充】标出。"

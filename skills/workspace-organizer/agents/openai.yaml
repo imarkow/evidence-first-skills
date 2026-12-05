@@ -1,0 +1,4 @@
+interface:
+  display_name: "workspace-organizer"
+  short_description: "按项目与文档族预览零散文件和版本归位，冻结计划并核对证据"
+  default_prompt: "使用 $workspace-organizer 预览约定收件区与指定材料，按现有项目和文档族归类，区分工作版、确认版、源文件与导出件，报告准确目标、待核项和唯一入口；自动移动与回滚未验收时保持只读。"

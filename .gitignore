@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.DS_Store
+.env
+.env.*
+node_modules/
+*.local.*
+dist/
+.sanitize-terms.local.txt

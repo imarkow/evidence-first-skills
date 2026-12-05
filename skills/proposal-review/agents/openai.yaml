@@ -1,0 +1,4 @@
+interface:
+  display_name: "proposal-review"
+  short_description: "依据需求背景批量评审产品方案，生成修改逻辑、关键流程与HTML报告"
+  default_prompt: "使用 $proposal-review，依据提供的需求背景评审这些方案文件，给出可执行修改清单和关键流程，并生成HTML。"

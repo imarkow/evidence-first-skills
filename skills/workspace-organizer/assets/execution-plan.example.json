@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "batchId": "example-report-20261021",
+  "mode": "organize",
+  "createdAt": "2026-10-21T20:00:00+08:00",
+  "timezone": "Asia/Shanghai",
+  "sourceRoots": [
+    "/ABSOLUTE/SOURCE/report-bundle"
+  ],
+  "targetRoot": "/ABSOLUTE/TARGET",
+  "files": [
+    {
+      "itemId": "report-html",
+      "unitId": "report-bundle",
+      "source": "/ABSOLUTE/SOURCE/report-bundle/index.html",
+      "target": "/ABSOLUTE/TARGET/report-bundle-20261021-report/index.html",
+      "relativePath": "index.html",
+      "expected": {
+        "bytes": 123,
+        "mtimeMs": 1792584000000,
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "directories": [],
+  "excluded": [],
+  "units": [
+    {
+      "unitId": "report-bundle",
+      "kind": "bundle",
+      "sourceRoot": "/ABSOLUTE/SOURCE/report-bundle",
+      "targetRoot": "/ABSOLUTE/TARGET/report-bundle-20261021-report"
+    }
+  ],
+  "operation": "move"
+}

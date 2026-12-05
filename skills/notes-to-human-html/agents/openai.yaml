@@ -1,0 +1,4 @@
+interface:
+  display_name: "Notes to Human HTML"
+  short_description: "把原始文字整理成真实有活人感的单页 HTML 页面"
+  default_prompt: "Use $notes-to-human-html to turn my notes into a mobile-friendly HTML page with a selectable visual style."

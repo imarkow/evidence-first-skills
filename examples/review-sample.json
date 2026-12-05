@@ -1,0 +1,123 @@
+{
+  "title": "Team Knowledge Sync Proposal Review",
+  "date": "2026-12-05",
+  "perspective": "Product Lead perspective (simulated review against user workflow requirements)",
+  "common_findings": [
+    "Both proposals describe input capture in detail but leave cross-device conflict recovery unspecified.",
+    "Acceptance criteria rely on feature completion rather than verifiable user task completion."
+  ],
+  "reviews": [
+    {
+      "id": "mobile-capture-v1",
+      "title": "Mobile Quick Capture & PC Continuity",
+      "stage": "Proposal Review",
+      "status": "Needs revision before re-review",
+      "conclusion": "Core capture intent is sound, but cross-device continuity and conflict handling must be defined before implementation.",
+      "baseline": [
+        "Target user: Knowledge workers capturing meeting fragments on mobile and editing on desktop.",
+        "R1: Every captured note must be locatable, editable, and recoverable across devices."
+      ],
+      "strengths": [
+        "Fast single-tap capture flow keeps friction low during live conversations."
+      ],
+      "structural_issues": [
+        "Desktop continuation path is missing after mobile submission.",
+        "Offline queue failure and duplicate conflict states are omitted."
+      ],
+      "findings": [
+        {
+          "priority": "critical",
+          "location": "Section 2 — Cross-Device Sync",
+          "current": "Shows separate mobile capture and desktop editor screens with no shared record identity.",
+          "reason": "Violates R1: an existing desktop editor alone does not prove cross-device continuation works.",
+          "action": "Define shared record IDs, sync status badges, and conflict resolution rules when both devices edit offline.",
+          "acceptance": "Verify one sample note created offline on mobile can be located, edited on desktop, and reflected back without data loss.",
+          "basis": "R1; user workflow baseline",
+          "nature": "Requirement gap"
+        },
+        {
+          "priority": "important",
+          "location": "Section 4 — Scope",
+          "current": "Lists full-text semantic graph in v1 alongside basic sync.",
+          "reason": "Graph visualization expands v1 dependencies before core sync reliability is proven.",
+          "action": "Move knowledge graph view to v1.1 and gate v1 on reliable capture, search, and export.",
+          "acceptance": "v1 checklist covers capture, search, edit, and conflict recovery only.",
+          "nature": "Scope recommendation"
+        }
+      ],
+      "flows": [
+        {
+          "title": "Capture to Desktop Continuation",
+          "status": "Recommended flow pending engineering review",
+          "trigger": "User captures a quick note on mobile and opens desktop later.",
+          "input": "Text or audio note with local timestamp and client ID.",
+          "steps": [
+            {
+              "actor": "Mobile Client",
+              "action": "Persist locally with stable ID and enqueue sync",
+              "output": "Visible note card marked Pending Sync"
+            },
+            {
+              "actor": "Sync Service",
+              "action": "Store immutable snapshot and acknowledge version",
+              "output": "Status updates to Synced"
+            },
+            {
+              "actor": "Desktop Client",
+              "action": "Fetch latest version and open in editor",
+              "output": "Continuable document with source history"
+            }
+          ],
+          "branches": [
+            "If network fails, retain local draft and show manual retry without blocking new notes.",
+            "If concurrent edit occurs, preserve both versions side-by-side instead of silent overwrite."
+          ],
+          "completion": "Both clients display identical content hash and version number."
+        }
+      ],
+      "example": {
+        "label": "Constructed walkthrough example (not live runtime evidence)",
+        "input": "3-bullet voice memo recorded after a design review.",
+        "process": "Stored with client-generated UUID, synced on Wi-Fi reconnect, opened in desktop Markdown view.",
+        "output": "Editable brief with preserved timestamp and revision history.",
+        "next": "Exported as a single-file brief for team follow-up."
+      },
+      "scope": [
+        {
+          "stage": "v1 Core",
+          "items": ["Offline-first capture", "Desktop search & edit", "Conflict-safe versioning"],
+          "acceptance": "Zero data loss across 3 simulated offline/conflict test cases.",
+          "dependencies": "Shared record schema and sync state API."
+        },
+        {
+          "stage": "v1.1 Follow-up",
+          "items": ["Topic clustering", "Team sharing links"],
+          "acceptance": "Opt-in sharing with explicit permission preview.",
+          "dependencies": "v1 sync stability verified."
+        }
+      ],
+      "outline": [
+        "1. Problem & target user scenario",
+        "2. Core cross-device continuation flow",
+        "3. Conflict safety & v1 boundary",
+        "4. Verification criteria"
+      ],
+      "pending": [
+        "Confirm maximum offline audio attachment size with backend team."
+      ]
+    },
+    {
+      "id": "digest-export-v1",
+      "title": "Weekly Digest Export",
+      "stage": "Early Concept",
+      "status": "Structure pre-screened",
+      "conclusion": "Useful summary format; requires explicit source traceability before advancing.",
+      "baseline": [
+        "R2: Every summary bullet must link back to its source note."
+      ],
+      "pending": [
+        "Attach concrete sample notes before full review."
+      ]
+    }
+  ]
+}

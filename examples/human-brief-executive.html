@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>Notes on Making AI Workflows Reliable</title>
+  <style>
+    :root {
+      --bg: #f4f1ea;
+      --surface: rgba(255, 255, 255, .72);
+      --surface2: rgba(30, 107, 111, .065);
+      --text: #17202a;
+      --muted: rgba(23, 32, 42, .70);
+      --accent: #1e6b6f;
+      --accent2: #b9892e;
+      --line: rgba(23, 32, 42, .13);
+      --head: "Songti SC", "STSong", "Noto Serif CJK SC", serif;
+      --body: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+      --radius: 8px;
+      --shadow: 0 18px 46px rgba(23, 32, 42, .08);
+      --max: 840px;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: var(--body);
+      letter-spacing: 0;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      background: linear-gradient(180deg, rgba(30, 107, 111, .11), transparent 320px), radial-gradient(circle at 95% 10%, rgba(185, 137, 46, .16), transparent 280px), #f4f1ea;
+    }
+    .progress {
+      position: fixed;
+      inset: 0 auto auto 0;
+      width: 0;
+      height: 3px;
+      z-index: 20;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+    }
+    .page {
+      width: min(100%, var(--max));
+      margin: 0 auto;
+      padding: 0 18px 56px;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      min-height: 54px;
+      padding: 12px 0 10px;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font: 10px/1.4 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      letter-spacing: .1em;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .mark { display: flex; align-items: center; gap: 8px; }
+    .dot { width: 16px; height: 16px; border-radius: 50%; background: var(--accent); box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--surface), transparent 20%); }
+    .date { text-align: right; }
+    .hero {
+      min-height: 76svh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 42px 0 38px;
+      border-bottom: 3px solid var(--accent);
+    }
+    .eyebrow {
+      width: fit-content;
+      padding: 7px 10px;
+      border: 1px solid var(--line);
+      background: var(--surface2);
+      color: var(--muted);
+      font: 11px/1.2 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      letter-spacing: .12em;
+    }
+    h1 {
+      margin: 18px 0 0;
+      color: var(--text);
+      font-family: var(--head);
+      font-size: clamp(44px, 13vw, 98px);
+      line-height: .96;
+      font-weight: 900;
+      overflow-wrap: break-word;
+    }
+    .subtitle {
+      margin: 20px 0 0;
+      color: var(--text);
+      font-family: var(--head);
+      font-size: clamp(20px, 5.4vw, 32px);
+      line-height: 1.28;
+      font-weight: 700;
+    }
+    .note, p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.86;
+    }
+    .note { margin-top: 22px; max-width: 700px; }
+    p + p { margin-top: 12px; }
+    .product-note {
+      margin-top: 14px;
+      color: var(--muted);
+      font: 10px/1.6 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      letter-spacing: .08em;
+    }
+    .chain {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      margin-top: 26px;
+    }
+    .chain a {
+      min-height: 64px;
+      padding: 9px 8px;
+      border: 1px solid var(--line);
+      background: var(--surface2);
+      color: var(--text);
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .chain small { color: var(--muted); font: 10px/1 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .chain span { font-size: 13px; line-height: 1.25; font-weight: 800; }
+    section {
+      position: relative;
+      margin: 28px 0;
+      padding: 25px 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    section::before {
+      content: attr(data-index);
+      position: absolute;
+      top: -12px;
+      right: 12px;
+      color: color-mix(in srgb, var(--accent), transparent 88%);
+      font: 900 88px/1 var(--head);
+      pointer-events: none;
+    }
+    .section-head { position: relative; z-index: 1; margin-bottom: 18px; }
+    .kicker {
+      margin: 0 0 8px;
+      color: var(--accent);
+      font: 10px/1.4 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    h2 {
+      margin: 0;
+      color: var(--text);
+      font-family: var(--head);
+      font-size: clamp(27px, 7vw, 48px);
+      line-height: 1.1;
+      font-weight: 850;
+    }
+    .lead { margin-top: 12px; }
+    .cards { display: grid; gap: 13px; position: relative; z-index: 1; }
+    .card {
+      padding: 17px 15px;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent);
+      border-radius: calc(var(--radius) * .8);
+      background: var(--surface2);
+    }
+    .card h3 {
+      margin: 0 0 10px;
+      color: var(--text);
+      font-family: var(--head);
+      font-size: 22px;
+      line-height: 1.25;
+    }
+    a { color: inherit; }
+    .tool-link, .inline-link {
+      text-decoration: none;
+      border-bottom: 1px solid color-mix(in srgb, var(--accent), transparent 42%);
+      padding-bottom: 1px;
+    }
+    .tagrow { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 4px 8px;
+      border: 1px solid var(--line);
+      background: color-mix(in srgb, var(--accent), transparent 92%);
+      color: var(--muted);
+      font: 10px/1.2 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    strong { color: var(--text); font-weight: 800; }
+    .closing {
+      margin-top: 34px;
+      padding: 28px 18px 32px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, color-mix(in srgb, var(--accent), transparent 84%), var(--surface));
+      box-shadow: var(--shadow);
+    }
+    .closing .sentence {
+      margin-top: 16px;
+      color: var(--muted);
+      font-family: var(--head);
+      font-size: 20px;
+      line-height: 1.62;
+      font-weight: 650;
+    }
+    .first-principle {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      color: var(--text);
+      font-family: var(--head);
+      font-size: 21px;
+      line-height: 1.55;
+      font-weight: 760;
+    }
+    .footer {
+      padding: 30px 4px 0;
+      color: var(--muted);
+      text-align: center;
+      font: 10px/1.8 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      letter-spacing: .08em;
+    }
+    @media (min-width: 720px) {
+      .page { padding-left: 28px; padding-right: 28px; }
+      section { padding: 30px 24px; }
+      .cards.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .chain { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    }
+    @media (max-width: 430px) {
+      .page { padding-left: 14px; padding-right: 14px; }
+      .note, p { font-size: 14px; }
+      .chain a { padding: 8px 6px; }
+      .chain span { font-size: 12px; }
+      section { padding: 23px 15px; }
+    }
+    </style>
+</head>
+<body>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+  <main class="page">
+    <nav class="topbar" aria-label="页面信息">
+      <div class="mark"><span class="dot" aria-hidden="true"></span><span>Field Notes</span></div>
+      <div class="date">企业内参风</div>
+    </nav>
+    <header class="hero">
+      <div class="eyebrow">Follow-up Note</div>
+      <h1>Three Habits That Made Our Agent Workflows Useful</h1>
+      <div class="subtitle">Less magic, more explicit boundaries and repeatable checks.</div>
+      <p class="note">Following up on yesterday&#x27;s discussion about where coding agents actually save time versus where they quietly create cleanup work.</p>
+      <p class="product-note">Underlined references link to local skill docs or public standards.</p>
+      <div class="chain" aria-label="章节导航"><a href="#s1"><small>01</small><span>1. Separate Facts from Guesses</span></a><a href="#s2"><small>02</small><span>2. Preview Before Writing</span></a></div>
+    </header>
+    
+    <section id="s1" data-index="01">
+      <div class="section-head">
+        <p class="kicker">Epistemic Hygiene</p>
+        <h2>1. Separate Facts from Guesses</h2>
+        <p class="lead">The biggest jump in reliability came from forcing agents to mark missing context instead of filling blanks.</p>
+      </div>
+      <div class="cards ">
+        
+        <article class="card">
+          <h3>Explicit Placeholders Over Silent Defaults</h3>
+          <div class="tagrow"><span class="tag">Prompting</span><span class="tag">Zero Fabrication</span></div>
+          <p>When a prompt leaves out the tech stack or target environment, we require the agent to output a visible placeholder rather than guessing.</p><p>This turns hidden assumptions into a quick one-line confirmation before any code is written.</p>
+        </article>
+    
+      </div>
+    </section>
+            
+    <section id="s2" data-index="02">
+      <div class="section-head">
+        <p class="kicker">Safety Boundary</p>
+        <h2>2. Preview Before Writing</h2>
+        <p class="lead">Never let an agent reorganize files or mutate state without a dry-run manifest.</p>
+      </div>
+      <div class="cards ">
+        
+        <article class="card">
+          <h3>Frozen Plans &amp; Fingerprints</h3>
+          <div class="tagrow"><span class="tag">Read-Only Preview</span><span class="tag">SHA-256</span></div>
+          <p>Our workspace organizer separates metadata scanning from execution. It computes hashes first and refuses to proceed if a source changed or a target already exists.</p>
+        </article>
+    
+      </div>
+    </section>
+            
+    
+    <section class="closing" data-index="∞">
+      <div class="section-head"><h2>Takeaway</h2></div>
+      <p class="sentence">Tools and models keep changing, while clear verification boundaries stay useful across every platform.</p>
+      <div class="first-principle">Keep what is verified separate from what is inferred, and let deterministic scripts handle deterministic work.</div>
+    </section>
+    
+    <footer class="footer">Prepared with notes-to-human-html · Executive theme sample</footer>
+  </main>
+  <script>
+    const progress = document.getElementById("progress");
+    const updateProgress = () => {
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      progress.style.width = max > 0 ? Math.min(100, Math.max(0, scrollTop / max * 100)) + "%" : "0";
+    };
+    updateProgress();
+    window.addEventListener("scroll", updateProgress, { passive: true });
+  </script>
+</body>
+</html>

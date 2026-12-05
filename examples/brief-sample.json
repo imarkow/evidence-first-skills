@@ -1,0 +1,50 @@
+{
+  "title": "Notes on Making AI Workflows Reliable",
+  "top_label": "Field Notes",
+  "eyebrow": "Follow-up Note",
+  "headline": "Three Habits That Made Our Agent Workflows Useful",
+  "subtitle": "Less magic, more explicit boundaries and repeatable checks.",
+  "intro": [
+    "Following up on yesterday's discussion about where coding agents actually save time versus where they quietly create cleanup work."
+  ],
+  "product_note": "Underlined references link to local skill docs or public standards.",
+  "sections": [
+    {
+      "title": "1. Separate Facts from Guesses",
+      "kicker": "Epistemic Hygiene",
+      "lead": "The biggest jump in reliability came from forcing agents to mark missing context instead of filling blanks.",
+      "cards": [
+        {
+          "title": "Explicit Placeholders Over Silent Defaults",
+          "tags": ["Prompting", "Zero Fabrication"],
+          "paragraphs": [
+            "When a prompt leaves out the tech stack or target environment, we require the agent to output a visible placeholder rather than guessing.",
+            "This turns hidden assumptions into a quick one-line confirmation before any code is written."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "2. Preview Before Writing",
+      "kicker": "Safety Boundary",
+      "lead": "Never let an agent reorganize files or mutate state without a dry-run manifest.",
+      "cards": [
+        {
+          "title": "Frozen Plans & Fingerprints",
+          "tags": ["Read-Only Preview", "SHA-256"],
+          "paragraphs": [
+            "Our workspace organizer separates metadata scanning from execution. It computes hashes first and refuses to proceed if a source changed or a target already exists."
+          ]
+        }
+      ]
+    }
+  ],
+  "closing": {
+    "title": "Takeaway",
+    "paragraphs": [
+      "Tools and models keep changing, while clear verification boundaries stay useful across every platform."
+    ],
+    "principle": "Keep what is verified separate from what is inferred, and let deterministic scripts handle deterministic work."
+  },
+  "footer": "Prepared with notes-to-human-html · Executive theme sample"
+}
